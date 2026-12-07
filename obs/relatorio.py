@@ -359,13 +359,22 @@ VOTO_ORDEM = {"sim": 0, "favorável": 0, "favoravel": 0, "não": 1, "nao": 1, "c
 
 
 ROTULO_VOTO = {"artigo 17": "Presidente da sessão (não vota)", "art. 17": "Presidente da sessão (não vota)",
-               "obstrução": "Obstrução (não votou, para atrasar a votação)"}
+               "obstrução": "Obstrução (não votou, para atrasar a votação)",
+               # siglas do Senado
+               "presidente": "Presidente da sessão (não vota)", "p-nrv": "Presente, mas não registrou voto",
+               "mis": "Ausente: em missão oficial", "ncom": "Não compareceu", "ap": "Ausente: em atividade parlamentar",
+               "lp": "Ausente: licença particular", "ls": "Ausente: licença saúde", "lg": "Ausente: licença gestante",
+               "rep": "Ausente: em representação da Casa", "abst": "Abstenção", "obs": "Obstrução"}
 
 
 def bloco_votos(v, compacto=False, sem_nomes=False):
     """Placar + como votou cada parlamentar (por partido e por nome)."""
     votos = [dict(x, voto=ROTULO_VOTO.get((x.get("voto") or "").lower(), x.get("voto"))) for x in (v.get("votos") or [])]
-    placar = (v.get("placar") or "").replace("Artigo 17", "Presidente da sessão")
+    placar = v.get("placar") or ""
+    if votos and (not placar or "·" in placar):  # placar calculado: refaz com os rótulos traduzidos
+        from .db import placar_de
+        placar = placar_de(votos)
+    placar = placar.replace("Artigo 17", "Presidente da sessão")
     if not votos:
         tipo = v.get("tipo_votacao") or ""
         if tipo == "simbólica":

@@ -136,7 +136,7 @@ def coletar_votacoes(banco, clf, inicio, fim, log):
     n = 0
     for v in _paginar("votacoes", {"idOrgao": 180, "dataInicio": inicio, "dataFim": fim}):
         desc = v.get("descricao") or ""
-        if re.match(r"(aprovad|rejeitad)[oa]s?[^.]{0,40}?requerimento", desc.lower()):
+        if re.match(r"(aprovad|rejeitad)[oa]s?\b[^.]{0,40}?\brequerimento", desc.lower()):
             continue
         if desc.lower().startswith(("aprovado o requerimento", "rejeitado o requerimento", "aprovado requerimento", "rejeitado requerimento",
                                    "alteração do regime de tramitação")):
